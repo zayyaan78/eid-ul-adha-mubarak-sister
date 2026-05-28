@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eid Mubarak Eemaan Baulacky</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #02040a;
+      color: #fff7df;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .movie {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: #03050d;
+      cursor: pointer;
+      perspective: 1000px;
+    }
+
+    .shot,
+    .soft-focus,
+    .foreground {
+      position: absolute;
+      inset: -8vh -8vw;
+      background-image: url("rubies-diamonds-gold-background.png");
+      background-position: center;
+      background-size: cover;
+      will-change: transform, filter, opacity;
+    }
+
+    .shot {
+      filter: saturate(1.36) contrast(1.16) brightness(1.12);
+      transform: scale(1.11);
+      animation: cameraDrift 48s cubic-bezier(.45, 0, .25, 1) infinite alternate;
+    }
+
+    .soft-focus {
+      opacity: 0.44;
+      filter: blur(16px) saturate(1.45) brightness(1.24);
+      transform: scale(1.2);
+      mix-blend-mode: screen;
+      animation: focusBreath 13s ease-in-out infinite alternate;
+    }
+
+    .foreground {
+      opacity: 0.24;
+      filter: blur(8px) saturate(1.3) brightness(1.2);
+      transform: scale(1.26);
+      mask-image: linear-gradient(0deg, #000 0%, #000 28%, transparent 58%);
+      animation: foregroundFloat 18s ease-in-out infinite alternate;
+    }
+
+    .grade {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(2, 3, 9, 0.74), rgba(2, 3, 9, 0.34) 36%, rgba(2, 3, 9, 0.04) 64%, rgba(2, 3, 9, 0.18)),
+        linear-gradient(0deg, rgba(2, 3, 8, 0.52), transparent 50%, rgba(3, 4, 13, 0.08)),
+        radial-gradient(circle at 78% 26%, rgba(255, 218, 118, 0.48), transparent 22%),
+        radial-gradient(circle at 60% 73%, rgba(255, 21, 99, 0.34), transparent 20%),
+        radial-gradient(circle at 27% 54%, rgba(0, 0, 0, 0.5), transparent 28%),
+        radial-gradient(circle at 50% 48%, transparent 44%, rgba(1, 2, 7, 0.22) 100%);
+      z-index: 2;
+      pointer-events: none;
+      animation: exposureBreath 9s ease-in-out infinite alternate;
+    }
+
+    .moon-sweep {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 238, 186, 0.18) 44%, transparent 58%);
+      transform: translateX(-120%) skewX(-14deg);
+      animation: moonSweep 10s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .bokeh {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bokeh span {
+      position: absolute;
+      width: var(--s);
+      height: var(--s);
+      left: var(--x);
+      top: var(--y);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 226, 155, 0.9), rgba(255, 96, 120, 0.18) 45%, transparent 72%);
+      filter: blur(var(--b));
+      opacity: var(--o);
+      animation: bokehFloat var(--d) ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .letterbox {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: clamp(36px, 8vh, 84px);
+      background: linear-gradient(#02040a, rgba(2, 4, 10, 0.92));
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .letterbox.top { top: 0; }
+
+    .letterbox.bottom {
+      bottom: 0;
+      background: linear-gradient(rgba(2, 4, 10, 0.9), #02040a);
+    }
+
+    .scene-text {
+      position: absolute;
+      z-index: 8;
+      left: clamp(24px, 7vw, 96px);
+      bottom: clamp(92px, 16vh, 170px);
+      max-width: min(780px, 84vw);
+      text-shadow: 0 0 20px #000, 0 0 34px rgba(212, 151, 63, 0.45);
+      pointer-events: none;
+    }
+
+    .line {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      opacity: 0;
+      transform: translateY(22px);
+      animation: sceneFade 42s linear infinite;
+    }
+
+    .line:nth-child(1) { animation-delay: 0s; }
+    .line:nth-child(2) { animation-delay: 7s; }
+    .line:nth-child(3) { animation-delay: 14s; }
+    .line:nth-child(4) { animation-delay: 21s; }
+    .line:nth-child(5) { animation-delay: 28s; }
+    .line:nth-child(6) { animation-delay: 35s; }
+
+    .kicker {
+      display: block;
+      margin-bottom: 14px;
+      color: #f5d690;
+      font-size: clamp(13px, 1.5vw, 19px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .title {
+      display: block;
+      color: #fff7df;
+      font-size: clamp(38px, 7vw, 108px);
+      line-height: 0.94;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .copy {
+      display: block;
+      max-width: 650px;
+      margin-top: 18px;
+      color: rgba(255, 247, 223, 0.93);
+      font-size: clamp(17px, 2vw, 28px);
+      line-height: 1.38;
+    }
+
+    .arabic {
+      display: block;
+      margin-top: 18px;
+      color: #f7d98d;
+      font-size: clamp(24px, 4vw, 54px);
+      letter-spacing: 0.04em;
+    }
+
+    .moon-webgl {
+      position: absolute;
+      z-index: 8;
+      right: clamp(18px, 5vw, 88px);
+      top: clamp(34px, 8vh, 82px);
+      width: clamp(118px, 15vw, 220px);
+      height: clamp(118px, 15vw, 220px);
+      opacity: 0.98;
+      filter: drop-shadow(0 0 30px rgba(255, 222, 145, 0.58));
+      animation: moonFloat 6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .final-blessing {
+      position: absolute;
+      z-index: 8;
+      right: clamp(18px, 5vw, 72px);
+      bottom: clamp(78px, 11vh, 120px);
+      width: min(560px, 84vw);
+      color: rgba(255, 247, 223, 0.92);
+      text-align: right;
+      font-size: clamp(15px, 1.75vw, 24px);
+      line-height: 1.45;
+      text-shadow: 0 0 18px #000;
+      opacity: 0;
+      animation: blessingReveal 42s linear infinite;
+      pointer-events: none;
+    }
+
+    .signature {
+      display: block;
+      margin-top: 14px;
+      color: #f7d98d;
+    }
+
+    .progress {
+      position: absolute;
+      z-index: 9;
+      left: 50%;
+      bottom: clamp(18px, 3vh, 30px);
+      width: min(520px, 62vw);
+      height: 2px;
+      overflow: hidden;
+      background: rgba(255, 235, 184, 0.22);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .progress::after {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #f3c86c, #fff4cb, #f15084);
+      transform-origin: left;
+      animation: progressFill 42s linear infinite;
+    }
+
+    .hint {
+      position: absolute;
+      z-index: 9;
+      left: clamp(14px, 2vw, 22px);
+      bottom: clamp(14px, 2vh, 22px);
+      color: rgba(255, 247, 223, 0.68);
+      font: 13px Arial, sans-serif;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 10px #000;
+    }
+
+    .sound-note {
+      position: absolute;
+      z-index: 9;
+      right: clamp(14px, 2vw, 22px);
+      bottom: clamp(14px, 2vh, 22px);
+      color: rgba(255, 247, 223, 0.68);
+      font: 13px Arial, sans-serif;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 10px #000;
+      pointer-events: none;
+    }
+
+    .grain {
+      position: absolute;
+      z-index: 10;
+      inset: -20%;
+      opacity: 0.11;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1px),
+        radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1px);
+      background-size: 31px 31px, 47px 47px;
+      animation: grainShift 0.7s steps(2) infinite;
+      mix-blend-mode: overlay;
+    }
+
+    @keyframes cameraDrift {
+      0% { transform: scale(1.11) translate3d(-1.5vw, 0.2vh, 0) rotateZ(-0.25deg); }
+      35% { transform: scale(1.17) translate3d(1.2vw, -1vh, 0) rotateZ(0.18deg); }
+      70% { transform: scale(1.13) translate3d(0.2vw, 1.1vh, 0) rotateZ(-0.08deg); }
+      100% { transform: scale(1.21) translate3d(-2vw, -0.9vh, 0) rotateZ(0.22deg); }
+    }
+
+    @keyframes focusBreath {
+      from { opacity: 0.22; transform: scale(1.16) translate3d(1vw, 0, 0); }
+      to { opacity: 0.42; transform: scale(1.24) translate3d(-1vw, -1vh, 0); }
+    }
+
+    @keyframes foregroundFloat {
+      from { opacity: 0.16; transform: scale(1.23) translate3d(-1vw, 1vh, 0); }
+      to { opacity: 0.3; transform: scale(1.3) translate3d(1.2vw, -0.8vh, 0); }
+    }
+
+    @keyframes exposureBreath {
+      from { opacity: 0.82; filter: brightness(1); }
+      to { opacity: 0.96; filter: brightness(1.16); }
+    }
+
+    @keyframes moonSweep {
+      0%, 24% { transform: translateX(-125%) skewX(-14deg); opacity: 0; }
+      33% { opacity: 1; }
+      48%, 100% { transform: translateX(125%) skewX(-14deg); opacity: 0; }
+    }
+
+    @keyframes bokehFloat {
+      from { transform: translate3d(-10px, 10px, 0) scale(0.88); }
+      to { transform: translate3d(18px, -22px, 0) scale(1.12); }
+    }
+
+    @keyframes sceneFade {
+      0%, 4% { opacity: 0; transform: translateY(22px); filter: blur(8px); }
+      7%, 13% { opacity: 1; transform: translateY(0); filter: blur(0); }
+      16%, 100% { opacity: 0; transform: translateY(-18px); filter: blur(5px); }
+    }
+
+    @keyframes progressFill {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes moonFloat {
+      from { transform: translateY(-6px) rotate(-3deg) scale(0.98); }
+      to { transform: translateY(10px) rotate(2deg) scale(1.03); }
+    }
+
+    @keyframes blessingReveal {
+      0%, 76% { opacity: 0; transform: translateY(12px); }
+      82%, 96% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; }
+    }
+
+    @keyframes grainShift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-31px, 19px, 0); }
+    }
+
+    @media (max-width: 700px) {
+      .scene-text {
+        left: 22px;
+        right: 22px;
+        bottom: 118px;
+        max-width: none;
+      }
+
+      .final-blessing {
+        left: 22px;
+        right: 22px;
+        text-align: left;
+      }
+
+      .moon-webgl {
+        right: 8px;
+        top: 42px;
+        width: 112px;
+        height: 112px;
+        opacity: 0.78;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="movie" aria-label="Cinematic Eid Mubarak greeting for Eemaan Baulacky">
+    <div class="shot"></div>
+    <div class="soft-focus"></div>
+    <div class="foreground"></div>
+    <div class="grade"></div>
+    <div class="moon-sweep"></div>
+    <div class="bokeh" aria-hidden="true">
+      <span style="--x:8%;--y:72%;--s:74px;--b:10px;--o:.22;--d:9s;--delay:-1s"></span>
+      <span style="--x:18%;--y:18%;--s:42px;--b:8px;--o:.16;--d:12s;--delay:-5s"></span>
+      <span style="--x:72%;--y:24%;--s:110px;--b:16px;--o:.2;--d:10s;--delay:-3s"></span>
+      <span style="--x:84%;--y:65%;--s:58px;--b:9px;--o:.18;--d:13s;--delay:-7s"></span>
+      <span style="--x:52%;--y:82%;--s:86px;--b:13px;--o:.17;--d:11s;--delay:-2s"></span>
+      <span style="--x:38%;--y:30%;--s:34px;--b:7px;--o:.15;--d:14s;--delay:-8s"></span>
+    </div>
+    <canvas id="sparkles"></canvas>
+    <canvas id="moon3d" class="moon-webgl" aria-hidden="true"></canvas>
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+
+    <section class="scene-text">
+      <p class="line">
+        <span class="kicker">A special Eid wish</span>
+        <span class="title">For Eemaan Baulacky</span>
+        <span class="copy">May this blessed Eid wrap your heart in peace, fill your day with gentle happiness, and make every dua you hold close bloom beautifully.</span>
+      </p>
+      <p class="line">
+        <span class="kicker">May your home glow</span>
+        <span class="title">With Barakah</span>
+        <span class="copy">May Allah place barakah in your home, light in your path, comfort in your heart, and endless reasons for you to smile.</span>
+      </p>
+      <p class="line">
+        <span class="kicker">A heartfelt dua</span>
+        <span class="title">For Joy</span>
+        <span class="copy">May every kindness you give return to you multiplied, every prayer be accepted, and every worry quietly turn into ease.</span>
+      </p>
+      <p class="line">
+        <span class="kicker">On this beautiful day</span>
+        <span class="title">Eid Mubarak</span>
+        <span class="copy">Wishing you love that feels sincere, forgiveness that brings peace, good health, sweet memories, and joy that stays long after Eid.</span>
+        <span class="arabic">عيد مبارك</span>
+      </p>
+      <p class="line">
+        <span class="kicker">From the heart</span>
+        <span class="title">Peace & Light</span>
+        <span class="copy">May your path shine brighter than diamonds, may your heart be precious like rubies, and may Allah's mercy always be near you.</span>
+      </p>
+      <p class="line">
+        <span class="kicker">Made especially for you</span>
+        <span class="title">Warm Wishes</span>
+        <span class="copy">This was made with warm intention, so it can feel like a little movie of light, gems, prayers, and sincere friendship.</span>
+      </p>
+    </section>
+
+    <div class="final-blessing">
+      hope u appreciate my warm wishes and animation.
+      <span class="signature">From your nice friend Zayyaan</span>
+    </div>
+    <div class="progress"></div>
+    <div class="hint">Click or tap to replay</div>
+    <div class="sound-note">Tap once for soothing sound</div>
+    <div class="grain"></div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("sparkles");
+    const ctx = canvas.getContext("2d");
+    const moonCanvas = document.getElementById("moon3d");
+    const movie = document.querySelector(".movie");
+    const soundNote = document.querySelector(".sound-note");
+    const animated = [
+      document.querySelector(".shot"),
+      document.querySelector(".soft-focus"),
+      document.querySelector(".foreground"),
+      document.querySelector(".grade"),
+      document.querySelector(".moon-sweep"),
+      document.querySelector(".progress"),
+      document.querySelector(".final-blessing"),
+      ...document.querySelectorAll(".line"),
+      ...document.querySelectorAll(".bokeh span")
+    ];
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let particles = [];
+    let start = performance.now();
+    let audioContext;
+    let masterGain;
+    let audioStarted = false;
+    let moonRenderer;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.floor(innerWidth * dpr);
+      height = Math.floor(innerHeight * dpr);
+      canvas.width = width;
+      canvas.height = height;
+      canvas.style.width = innerWidth + "px";
+      canvas.style.height = innerHeight + "px";
+      const moonSize = Math.floor(Math.min(220, Math.max(112, innerWidth * 0.15)) * dpr);
+      moonCanvas.width = moonSize;
+      moonCanvas.height = moonSize;
+      particles = Array.from({ length: Math.min(320, Math.floor(innerWidth / 4)) }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: (Math.random() * 1.9 + 0.45) * dpr,
+        vy: (Math.random() * -0.18 - 0.04) * dpr,
+        vx: (Math.random() * 0.16 - 0.08) * dpr,
+        a: Math.random() * 0.64 + 0.16,
+        twinkle: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.38 ? "244, 202, 109" : "255, 247, 223"
+      }));
+    }
+
+    function createShader(gl, type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader));
+      }
+      return shader;
+    }
+
+    function setupMoon() {
+      const gl = moonCanvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+      if (!gl) return null;
+      const vertex = createShader(gl, gl.VERTEX_SHADER, `
+        attribute vec2 position;
+        varying vec2 uv;
+        void main() {
+          uv = position * 0.5 + 0.5;
+          gl_Position = vec4(position, 0.0, 1.0);
+        }
+      `);
+      const fragment = createShader(gl, gl.FRAGMENT_SHADER, `
+        precision highp float;
+        varying vec2 uv;
+        uniform float time;
+        uniform vec2 resolution;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+        }
+
+        void main() {
+          vec2 p = uv * 2.0 - 1.0;
+          p.x *= resolution.x / resolution.y;
+          float r = length(p);
+          vec3 color = vec3(0.0);
+          float alpha = 0.0;
+
+          float glow = exp(-r * 2.7) * 0.55;
+          color += vec3(1.0, 0.72, 0.25) * glow;
+          alpha += glow * 0.62;
+
+          if (r < 0.72) {
+            float z = sqrt(max(0.0, 0.72 * 0.72 - r * r));
+            vec3 n = normalize(vec3(p.x, p.y, z));
+            vec3 light = normalize(vec3(-0.78 + sin(time * 0.28) * 0.08, 0.22, 0.72));
+            float lit = max(dot(n, light), 0.0);
+            float crescent = smoothstep(0.14, 0.52, lit);
+            float limb = smoothstep(0.72, 0.58, r);
+            float surface = noise(n.xy * 7.0 + time * 0.02) * 0.08 + noise(n.xy * 18.0) * 0.035;
+            vec3 moon = vec3(1.0, 0.86, 0.48) + surface;
+            color += moon * crescent * limb * 1.35;
+            alpha = max(alpha, crescent * limb);
+          }
+
+          float rim = smoothstep(0.76, 0.69, r) * smoothstep(0.43, 0.72, abs(p.x + 0.1));
+          color += vec3(1.0, 0.82, 0.34) * rim * 0.55;
+          alpha = max(alpha, rim * 0.75);
+
+          gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0));
+        }
+      `);
+      const program = gl.createProgram();
+      gl.attachShader(program, vertex);
+      gl.attachShader(program, fragment);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      const position = gl.getAttribLocation(program, "position");
+      const timeUniform = gl.getUniformLocation(program, "time");
+      const resolutionUniform = gl.getUniformLocation(program, "resolution");
+
+      return function renderMoon(now) {
+        gl.viewport(0, 0, moonCanvas.width, moonCanvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.enableVertexAttribArray(position);
+        gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(timeUniform, now / 1000);
+        gl.uniform2f(resolutionUniform, moonCanvas.width, moonCanvas.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        requestAnimationFrame(renderMoon);
+      };
+    }
+
+    function startSound() {
+      if (audioStarted) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        soundNote.textContent = "Sound unavailable here";
+        return;
+      }
+      audioContext = new AudioCtx();
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = 0.0001;
+      masterGain.connect(audioContext.destination);
+
+      const filter = audioContext.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 950;
+      filter.Q.value = 0.7;
+      filter.connect(masterGain);
+
+      const notes = [196, 246.94, 293.66, 369.99];
+      notes.forEach((freq, i) => {
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = i % 2 ? "triangle" : "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.018 / (i + 1);
+        osc.connect(gain);
+        gain.connect(filter);
+        osc.start();
+      });
+
+      const shimmer = audioContext.createOscillator();
+      const shimmerGain = audioContext.createGain();
+      shimmer.type = "sine";
+      shimmer.frequency.value = 783.99;
+      shimmerGain.gain.value = 0.004;
+      shimmer.connect(shimmerGain);
+      shimmerGain.connect(filter);
+      shimmer.start();
+
+      masterGain.gain.exponentialRampToValueAtTime(0.16, audioContext.currentTime + 2.8);
+      audioStarted = true;
+      soundNote.textContent = "Soothing sound on";
+    }
+
+    function drawSparkles(now) {
+      const elapsed = (now - start) / 1000;
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "lighter";
+
+      for (const p of particles) {
+        p.x += p.vx + Math.sin(elapsed * 0.7 + p.twinkle) * 0.08 * dpr;
+        p.y += p.vy;
+        if (p.y < -20 * dpr) p.y = height + 20 * dpr;
+        if (p.x < -20 * dpr) p.x = width + 20 * dpr;
+        if (p.x > width + 20 * dpr) p.x = -20 * dpr;
+
+        const pulse = Math.sin(elapsed * 2.8 + p.twinkle) * 0.34 + 0.66;
+        const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 7);
+        glow.addColorStop(0, `rgba(${p.color}, ${p.a * pulse})`);
+        glow.addColorStop(0.36, `rgba(${p.color}, ${p.a * 0.24 * pulse})`);
+        glow.addColorStop(1, `rgba(${p.color}, 0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const sweepX = ((elapsed % 10) / 10) * width;
+      const beam = ctx.createLinearGradient(sweepX - width * 0.2, 0, sweepX + width * 0.2, height);
+      beam.addColorStop(0, "rgba(255, 255, 255, 0)");
+      beam.addColorStop(0.48, "rgba(255, 232, 172, 0.08)");
+      beam.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = beam;
+      ctx.fillRect(0, 0, width, height);
+
+      requestAnimationFrame(drawSparkles);
+    }
+
+    function restartMovie() {
+      startSound();
+      start = performance.now();
+      for (const el of animated) {
+        el.style.animation = "none";
+        el.offsetHeight;
+        el.style.animation = "";
+      }
+    }
+
+    addEventListener("resize", resize);
+    movie.addEventListener("click", restartMovie);
+    movie.addEventListener("touchstart", restartMovie, { passive: true });
+    resize();
+    requestAnimationFrame(drawSparkles);
+    moonRenderer = setupMoon();
+    if (moonRenderer) requestAnimationFrame(moonRenderer);
+  </script>
+</body>
+</html>
